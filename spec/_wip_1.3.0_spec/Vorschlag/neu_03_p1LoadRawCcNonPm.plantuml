@@ -1,0 +1,39 @@
+@startuml p3LoadRawCcNonPm
+skinparam responseMessageBelowArrow true
+
+title
+  p3LoadRawCcNonPm
+end title
+
+participant "p1ProcessDeviceNonPm\n" as requestor
+participant "p1LoadRawCcNonPm\n" as cur #LightBlue
+database "MWDI ES" as MwdiEs #LightGreen
+participant "<i>reduceDataFunction</i>\n(e.g. p1ReduceData)" as fieldsFilter #LightGreen
+
+
+requestor -> cur: { {parameters},\n{mwdiEsClient},\nmountName,\n<color:red><s>[offsets]</s></color> }
+activate cur
+
+  note over cur #LightGreen
+    readControlConstructFromMwdi
+  end note
+  cur -> MwdiEs: mwdiEsClient://control-construct={MountName}
+  cur <-- MwdiEs: {rawControlConstruct}
+
+  note over cur #LightGreen
+    Extracts from parameters:
+    - [ {formatName, fieldsFilterString} ]
+  end note
+
+  cur -> fieldsFilter: { {rawControlConstruct},\nfieldsFilterString }
+  activate fieldsFilter
+    note over fieldsFilter #LightGreen
+      Applies FieldsFilter
+    end note
+  cur <-- fieldsFilter: {filteredDataStructure}
+  deactivate fieldsFilter
+
+requestor <-- cur: { {rawCc},\n<color:red><s>[offsets],{devicePmDataQuality}</s></color> }
+deactivate cur
+
+@enduml

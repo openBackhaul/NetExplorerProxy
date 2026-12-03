@@ -1,0 +1,180 @@
+@startuml p3ProcessDevice
+skinparam responseMessageBelowArrow true
+
+title
+  p3ProcessDevice
+end title
+
+participant "p2StreamPmData\n" as requestor
+participant "p3ProcessDevice\n" as cur
+participant "<i>loadOffsetsAndStatusFunction</i>\n(e.g. p1LoadOffsets\nAndStatusData)" as p1Offset #Orange
+participant "<i>loadRawCcFunction</i>\n(e.g. p3LoadRawCc\n)" as p3AddRaw #LightCoral
+participant "<i>createResultCcFunction</i>\n(e.g. p3CreateResultCc\n)" as p3CreateResCc #LightCoral
+participant "<i>formatOutputAptFunction</i>\n(e.g. p2Formatting\nOutputApt)" as p2OutputApt #Orange
+participant "<i>formatOutputOnfFunction</i>\n(e.g. p2Formatting\nOutputOnf)" as p2OutputOnf #LightGreen
+participant "<i>transmitKafkaFunction</i>\n(e.g. p1Transmitting\nKafka)" as p1Trans #LightGreen
+participant "<i>storingFunction</i>\n(e.g. p2Storing\n)" as p2Store #LightCoral
+
+note over cur #LightSkyBlue
+  theoretically this could be reused due to parametrization
+  (of subfunction names), but there is a check if there is any relevant PM data.
+  PM data is not considered here, therefore, this test will fail
+  and the execution abort!
+  Possible solution: don't use p3LoadRawCc or use different p3LoadRawCc subfunctions,
+  that return an amount>0.
+  Also deviceQualityPmData is returned, which is not used.
+  
+  It would be cleaner to have a new function.
+  <b>p1StreamNonPmData</b>
+
+end note
+
+requestor -> cur : { {parameters},\n{configFile},\nmountName,\n{mwdiEsClient},\n{dataStoreEsClient} }
+activate cur
+
+  'LoadOffsetsAndStatusData
+  cur -> p1Offset: <s>{ mountName,</s>\n<s>{dataStoreEsClient} }</s>
+  activate p1Offset
+
+    note over p1Offset #Orange
+      <s>Loads offsets and statusData from DataStore</s>
+
+      THIS IS NOT NEEDED:
+      - would have to be provided in profileInstances
+        with is-active=false
+    end note
+
+  cur <-- p1Offset: <s>{ [offsets],</s>\n<s>[statusData] }</s>
+  deactivate p1Offset
+
+  'LoadRawCc
+  cur -> p3AddRaw : { {/parameters/sub-function=loadRawCcFunction},\n{mwdiEsClient},\nmountName,\n<color:red>[offsets]</color> }
+  activate p3AddRaw
+
+    note over p3AddRaw #LightCoral
+      - Loads rawCc from MWDI ES
+      - Reduces structure of rawCc
+      <s>- Deletes PM data that has already been processed in past</s>
+      <s>- Returns updated offsets (mostRecentPeriodEndTimes)</s>
+      <s>- Returns device PM quality data</s>
+
+      Für re-use müssten die Subfunctions zu den durchgestrichenen Schritten
+      deaktiviert werden. Aber die geben ja zT required Attribute zurück.
+      
+      -> d.h. man braucht entweder eine eigene Funktion um das rawCC zu laden,
+      oder man muss dummy-Funktionen aufrufen (das geht wegen der Parametrisierung),
+      die diese Attribute mit "leerem Inhalt" zurückgeben.
+
+      -> eigene Funktion für non-PM-data handling wäre sauberer,
+      könnte in anderne Apps wiederverwendet werden (zB <b>p1LoadRawCcNonPm</b>)
+    end note
+
+  cur <-- p3AddRaw : { {rawCc},\n[offsets],\n{deviceQualityPmData} }
+  deactivate p3AddRaw
+
+  'If no PM data abort
+  note over cur #LightSkyBlue
+    IF amountReceived == 0
+      in deviceQualityPmData
+      for all interfaces
+    THEN exit
+
+    THIS WILL LEAD TO AN ABORT
+    If not mitigated
+  end note
+  requestor <-- cur: error
+
+  note over cur
+    ELSE
+  end note
+
+  'CreateResultCc
+  cur -> p3CreateResCc : { {/parameters/sub-function=createResultCcFunction},\n{rawCc},\n[statusData] }
+  activate p3CreateResCc
+
+    note over p3CreateResCc #LightCoral
+      - Creates resultCc from rawCc
+      <s>- Processes and complements PM data</s>
+      <s>- Updates statusData</s>
+
+      Striked through steps not required,
+      see notes above for calling subfunctions
+
+      Besser eigene Subfunktion,
+      es gibt hier auch wieder Rückgaben, die beim NEP nicht gebraucht werden
+      (statusData)
+      Vorschlag: stattdessen <b>p1CreateResultCcNonPm</b>
+    end note
+
+  cur <-- p3CreateResCc :  { {resultCc},\n[statusData] }
+  deactivate p3CreateResCc
+
+  'FormattingOutputApt
+  cur -> p2OutputApt : { {resultCc} }
+  activate p2OutputApt
+
+    note over p2OutputApt #Orange
+      <s>Creates aptOutputFormat from resultCc</s>
+      
+      CAN BE DEACTIVATED
+    end note
+
+  cur <-- p2OutputApt : { formatName,\n{outputFormat} }
+  deactivate p2OutputApt
+
+  'FormattingOutputOnf
+  cur -> p2OutputOnf : { {/parameters/sub-function=formatOutputOnfFunction},\n{resultCc} }
+  activate p2OutputOnf
+
+    note over p2OutputOnf
+      Creates [onfOutputFormat]
+      from resultCc
+    end note
+
+  cur <-- p2OutputOnf : [ onfOutputFormat ]
+  deactivate p2OutputOnf
+
+  'TransmittingKafka
+  cur -> p1Trans : { {/parameters/sub-function=transmitKafkaFunction},\n{configFile},\n[outputFormat] }
+  activate p1Trans
+
+    note over p1Trans
+      Transmits object
+      to Kafka
+    end note
+
+  cur <-- p1Trans
+  deactivate p1Trans
+
+  'Storing
+  cur -> p2Store : { {/parameters/sub-function=storingFunction},<color:red>\n{dataStoreEsClient},\n{resultCc},\n[offsets],\n[statusData]</color> }
+  activate p2Store
+
+    note over p2Store #LightCoral
+      DPMDP: Stores resultCc
+      in NEP werden Daten in SQL-DB gespeichert,
+      ganz andere Datenstruktur, inputs fest vorgegeben
+      in p2Storing.
+
+      Vorschlag: eigene Funktion (andere Apps werden wohl Daten
+      nicht in SQL speichern, weil da nichts per csv ausgegeben wird,
+      deshalb eigene SQL-Storing Funktion.)
+      <b>p1StoringSql</b>
+
+      Nur relevant FALLS csv-Services weiterhin bereitgestellt werden. 
+    end note
+
+  cur <-- p2Store
+  deactivate p2Store
+
+
+  note over cur #LightSkyBlue
+    that response object is
+    irrelevant for NEP (and other non-PM apps)
+  end note
+
+  requestor <-- cur: { {deviceQualityPmData} }
+
+deactivate cur
+
+@enduml
