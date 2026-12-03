@@ -14,27 +14,19 @@ participant "p1ListUpdatedCcs\n" as p1UpdatedCcs
 database "MWDI ES\n" as mwdi #LightBlue
 participant "p3ProcessDevice\n" as p3ProcessDev #LightCoral
 participant "p1Transmitting\nKafka" as p1Trans
-participant "p1MaintainDs\n" as p1MDS #Orange
+participant "p1MaintainDs\n" as p1MDS #LightCoral
 
 
 'note: this is the topLevel function, it cannot be parametrized
 'some of the DPMDP functions have been parametrized, but not this one
 
-note over p3ProcessDev #LightGreen
-  possibly reusable
-  (need to check)
-
-  if not: p2StreamPmData cannot be used,
-  new NEP version required
+note over p3ProcessDev #LightCoral
+  besser neue Funktion
 end note
 
-note over p1MDS #LightGreen
-  only required if csv
-  data shall be stored
-  
-  todo: check if it can be reused
-  if not: profileInstances can be configured
-  to simply ignore it
+note over p1MDS #LightCoral
+  nur falls Daten gespeichert werden sollen,
+  besser neue Funktion
 end note
 
 note right embed

@@ -2,7 +2,7 @@
 skinparam responseMessageBelowArrow true
 
 title
-  p3LoadRawCcNonPm
+  p1LoadRawCcNonPm
 end title
 
 participant "p1ProcessDeviceNonPm\n" as requestor
