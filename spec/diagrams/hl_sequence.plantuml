@@ -1,0 +1,273 @@
+@startuml hl_sequence_short_proposal
+
+title
+  NEP
+end title
+
+'- #LightBlue: new
+'- #LightGreen: reuse from DPMDP
+'- #LightCoral: check whether function can be applied, or if a new NEP function must be created
+'- #LightYellow: check whether required or not
+
+participant "embedYourself\n" as embed
+participant "p2Stream\nNonPmData" as p2StreamNonPm #LightBlue
+participant "p1LoadParameters\n" as p1LoadParams #LightGreen
+participant "p2Resolve\nEsAddress" as p2ResolveAddress #LightGreen
+participant "p1InitKafka\n" as p1InitKafka #LightGreen
+participant "p1List\nUpdatedCcs" as p1ListUpdatedCcs #LightGreen
+
+participant "p1ProcessDevice\nNonPm" as p1ProcessDev #LightBlue
+
+participant "p11LoadRawCc\nNonPm" as p1LoadRawNP #LightBlue
+participant "p1ReduceData\n" as p1ReduceData #LightGreen
+
+participant "p1CreateResultCc\nNonPm" as p1CreateResultCc #LightBlue
+
+'prepareTxModes ggf. benötigt, diese INfos gibt der NEP nämlich zurück
+participant "p1FilterTxModes\n" as p1FilterTxModes #LightBlue
+
+'das war vorher auf PM-Daten. Ggf. Anpassung nötigt
+participant "p1Remove\nDefaultValues" as p1RemDefault #LightGreen
+participant "otherPossible\nProcessingSteps" as processingSteps #LightSeaGreen  
+
+participant "p2Formatting\nOutputOnf" as p1OutputOnf #LightGreen
+participant "p1ExtractData\n" as p1ExtractData  #LightGreen
+
+participant "p1Transmitting\nKafka" as p1Trans #LightGreen
+
+'Falls Daten weiter als csv bereitgestellt & in Sql gespeichert werden sollen
+participant "p1StoringSql\n" as p1StoreSql #LightBlue
+participant "p1MaintainSqlDb\n" as p1MaintainDb #LightBlue
+
+'nur damit es nicht vergessen wird
+participant "p1SqlToServiceOutput" as p1SqlToServiceOut #LightCoral
+note over p1SqlToServiceOut #LightCoral
+  Platzhalter: nur falls
+  csv-Services behalten werden.
+  Wird nur von denen benutzt.
+  Bzw. für provideListOfDevicesInNep
+end note
+
+note over embed #Orange
+  Funktionen um alte PM Daten wegzuwerfen
+  aus dem DPMDP werden hier nicht gebraucht.
+  Es sind nur Status und Config-Daten.
+  Keine Historisierung.
+end note
+
+note right embed #LightBlue
+  Automatically starts
+  p2StreamNonPmData
+end note
+embed -> p2StreamNonPm
+activate p2StreamNonPm
+
+
+  ' Load parameters
+  p2StreamNonPm -> p1LoadParams
+  activate p1LoadParams
+    note over p1LoadParams #LightGreen
+      Loads parameters
+      from configFile
+    end note
+  p2StreamNonPm <-- p1LoadParams
+  deactivate p1LoadParams
+
+  ' Resolve ES address
+  loop FOR all esName
+    p2StreamNonPm -> p2ResolveAddress
+    activate p2ResolveAddress
+      note over p2ResolveAddress  #LightGreen
+        Resolves ES address
+      end note
+    p2StreamNonPm <-- p2ResolveAddress
+    deactivate p2ResolveAddress
+
+  end loop
+
+  ' Init Kafka
+  p2StreamNonPm -> p1InitKafka
+  activate p1InitKafka
+
+    note over p1InitKafka #LightGreen
+      Resolves Kafka
+      address
+    end note
+
+    note over p1InitKafka #LightGreen
+      Establishes Kafka
+      session
+    end note
+
+  p2StreamNonPm <-- p1InitKafka
+  deactivate p1InitKafka
+
+  ' Maintain DB
+  p2StreamNonPm -> p1MaintainDb
+  activate p1MaintainDb
+
+  loop endless
+    note over p1MaintainDb #LightBlue
+      Aktuell werden die Daten in SQL-Tabellen gespeichert (MariaDB),
+      damit die bestehenden Services alle Service-relevanten Daten
+      für alle Geräte/Interfaces möglichst einfach auslesen und als
+      csv zurückgeben können.
+      Es gibt eine RetentionPeriod, nach deren Ablauf werden veraltete
+      Einträge aus den Tabellen gelöscht.
+
+      Rückfrage bei Lorenzo, ob ES aktuell überhaupt benutzt wird.
+      
+      Beim DPMDP entspräche dieser Schritt maintainDS.
+    end note
+  end loop
+
+  loop endless
+
+    ' Get list of CCs upated in MWDI
+    p2StreamNonPm -> p1ListUpdatedCcs
+    activate p1ListUpdatedCcs
+      note over p1ListUpdatedCcs #LightGreen
+        Get list of CCs updated in MWDI
+      end note
+    p2StreamNonPm <-- p1ListUpdatedCcs
+    deactivate p1ListUpdatedCcs
+
+    group partially parallel execution of all updatedMountNames
+
+      ' ProcessDevice
+      p2StreamNonPm -> p1ProcessDev
+      activate p1ProcessDev
+
+        ' Load RawCC -----------------------------------------------------------------------
+        p1ProcessDev -> p1LoadRawNP
+        activate p1LoadRawNP
+
+          note over p1LoadRawNP #LightBlue
+            Loads raw data to rawCc
+
+            own function better
+            as PM data not relevant
+          end note
+
+          ' Apply fieldsFilter
+          p1LoadRawNP -> p1ReduceData
+          activate p1ReduceData
+
+            note over p1ReduceData #LightGreen
+              Reduces structure of rawCc
+            end note
+
+          p1LoadRawNP <-- p1ReduceData
+          deactivate p1ReduceData
+
+        ' Create resultCC -------------------------------------------------------------------
+        p1ProcessDev -> p1CreateResultCc
+        activate p1CreateResultCc
+
+          note over p1CreateResultCc #LightGreen
+            Copies rawCc to resultCc
+          end note
+
+          ' AirInterfaces
+          loop FOR all AirInterfaces in resultCc
+
+            ' prepTxModes
+            p1CreateResultCc -> p1FilterTxModes
+            activate p1FilterTxModes
+
+              note over p1FilterTxModes #LightBlue
+                Filters TxModes,
+                adds capaFactor
+              end note
+
+            p1CreateResultCc <-- p1FilterTxModes
+            deactivate p1FilterTxModes
+
+          end loop
+
+          ' RemoveOnfDefaultValues
+          p1CreateResultCc -> p1RemDefault
+          activate p1RemDefault
+            
+            note over p1RemDefault #LightGreen
+              Remove default values
+            end note
+
+          p1CreateResultCc <-- p1RemDefault
+          deactivate p1RemDefault
+
+          ' Possible other processing steps
+          p1CreateResultCc -> processingSteps
+          activate processingSteps
+            
+            note over processingSteps #LightSeaGreen
+              Platzhalter für ggf. weiteres Processing
+              (zb werden bei einigen Daten strings gekürzt)
+            end note
+
+          p1CreateResultCc <-- processingSteps
+          deactivate processingSteps
+
+        deactivate p1CreateResultCc
+        
+        ' Output prep --------------------------------------------------------------------------
+
+        ' OutputOnf
+        p1ProcessDev -> p1OutputOnf
+        activate p1OutputOnf
+
+          note over p1OutputOnf #LightGreen
+            Create ONF format
+          end note
+
+          p1OutputOnf -> p1ExtractData
+          activate p1ExtractData
+
+            note over p1ExtractData #LightGreen
+              Reduces structure of
+              ONF output format
+            end note
+
+          p1OutputOnf <-- p1ExtractData
+          deactivate p1ExtractData
+
+        p1ProcessDev <-- p1OutputOnf : [onfOutputFormat]
+        deactivate p1OutputOnf
+
+        ' KafkaTransmission
+        p1ProcessDev -> p1Trans
+        activate p1Trans
+
+          note over p1Trans #LightGreen
+            Transmit object (NonPmData)
+            to KafkaProducerService
+          end note
+
+        p1ProcessDev <-- p1Trans
+        deactivate p1Trans
+
+        ' Storing
+        p1ProcessDev -> p1StoreSql
+        activate p1StoreSql
+
+          note over p1StoreSql #LightCoral
+            Store data
+            input = resultCc (generic),
+            storingFunction macht dann
+            App-spezifisches Storing damit.
+
+            Abhängig davon, ob csv-Daten gespeichert werden sollen
+            dann ggf. noch Aufruf csv-Format-Function
+          end note
+
+        p1ProcessDev <-- p1StoreSql
+        deactivate p1StoreSql
+
+      p2StreamNonPm <-- p1ProcessDev
+      deactivate p1ProcessDev
+
+    end group
+
+  end loop
+
+@enduml

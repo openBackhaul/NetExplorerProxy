@@ -1,0 +1,37 @@
+@startuml p1FilterTxModes
+skinparam responseMessageBelowArrow true
+
+title
+  p1FilterTxModes
+end title
+
+participant "p1CreateResultCcNonPm" as createRes #LightBlue
+participant "p1FilterTxModes" as cur #LightBlue
+
+createRes -> cur : { [transmissionModeList] }
+activate cur
+
+
+  loop FOR all [TransmissionModesList]
+
+    ' remove irrelevant entries
+    note over cur
+      IF code-rate == -1
+      THEN remove entry 
+        from TransmissionModeList
+    end note
+
+    ' compute capaFactor
+    note over cur
+      Complement entry in
+      [TransmissionModesList]
+      with capa-factor
+      (formula according to README)
+    end note
+
+  end loop
+
+createRes <-- cur : { [TransmissionModesList] }
+deactivate cur
+
+@enduml
