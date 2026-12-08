@@ -9,6 +9,12 @@ In principle, the NetExplorerProxy is a passthrough of data from the MWDI (Micro
 
 ### Latest Update
 
+#### v1.3.0
+
+This release adds sync information.
+
+See related issue collection [NEP v1.3.0_spec](https://github.com/openBackhaul/NetExplorerProxy/milestone/15).  
+
 #### v1.2.2
 
 This release udpates the input source for /v1/provide-ltp-equipment-mappings data.

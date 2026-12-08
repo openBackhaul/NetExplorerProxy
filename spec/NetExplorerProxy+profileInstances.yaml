@@ -158,7 +158,6 @@ profile-instances:
     configuration:
       value-reference: '/core-model-1-4:control-construct/logical-termination-point=nep-1-3-0-http-s-000/layer-protocol=0/http-server-interface-1-0:http-server-interface-pac/http-server-interface-capability/release-list=5/changes'
 
-
   - profile-name: 'GenericResponseProfile'
     uuid: 'nep-1-3-0-response-p-013'
     capability:
@@ -168,6 +167,16 @@ profile-instances:
       datatype: string
     configuration:
       value-reference: '/core-model-1-4:control-construct/logical-termination-point=nep-1-3-0-http-s-000/layer-protocol=0/http-server-interface-1-0:http-server-interface-pac/http-server-interface-capability/release-list=6/changes'
+
+  - profile-name: 'GenericResponseProfile'
+    uuid: 'nep-1-3-0-response-p-014'
+    capability:
+      operation-name: '/v1/inform-about-release-history-in-generic-representation'
+      field-name-reference: '/core-model-1-4:control-construct/logical-termination-point=nep-1-3-0-http-s-000/layer-protocol=0/http-server-interface-1-0:http-server-interface-pac/http-server-interface-capability/release-list=7/release-number'
+      description: 'Represents the 8th entry in the list of releases'
+      datatype: string
+    configuration:
+      value-reference: '/core-model-1-4:control-construct/logical-termination-point=nep-1-3-0-http-s-000/layer-protocol=0/http-server-interface-1-0:http-server-interface-pac/http-server-interface-capability/release-list=7/changes'
 
 
 
