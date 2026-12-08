@@ -4,7 +4,7 @@
 ![Components](./diagrams/nep-completeness-components.png)
 
 
-## v1.2.0 
+## v1.3.0 
 ![Sequence](./v1.2.0/diagrams/NetExplorerProxy+diagram.completeness.png)
 
 ## Additional notes
@@ -22,6 +22,9 @@ The affected services are:
 - /v1/provide-ethernet-container-general-information-of-devices
 - /v1/provide-wire-interface-general-information-of-devices
 - /v1/provide-ltp-equipment-mappings
+- /v1/provide-sync-general-information-of-devices
+- /v1/provide-sync-fd-port-information-of-devices
+- /v1/provide-sync-state-information-of-devices
 
 For easier usage, the respective examples to be copied have also been provided in a separate file:  
 [NetExplorerProxy+simu.examples.completeness](./v1.2.0/simulators/NetExplorerProxy+simu.examples.txt)  
