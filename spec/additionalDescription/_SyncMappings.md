@@ -11,7 +11,7 @@ This document describes how the sync data data shall be mapped from cached data 
 
 ### Mappings
 
-A single service for sync data is sufficient.  
+Data will be provided by separate services.  
 
 #### 1. General Sync information
 
@@ -26,11 +26,13 @@ The following data for all (target) devices should be gathered into the followin
   - `timestamp`: the timestamp from when the data was gathered by the cyclic process and written to NEP cache. It just needs to be by a single of the services mentioned in this document.
   - `original-ltp-name`: related *ltp-augment-1-0:ltp-augment-pac/original-ltp-name*
   - `ptp-port-state`: *logical-termination-point/layer-protocol/synchronization-1-0:ptp-in-band-pac/ptp-port-state*
-  - `synchronization-1-0:ssm-information`: *logical-termination-point/layer-protocol/synchronization-1-0:ssm-information*
+  - `ssm-information`: *logical-termination-point/layer-protocol/synchronization-1-0:ssm-information*
   - `server-ltp`: related *logical-termination-point/server-ltp*
     - is an array, if the attribute contains multiple array items, the values shall be delimited by "|"
 
-Note that there shall be a single line for each combination of mountName, uuid and localId.
+Note that there shall be a single line for each combination of mountName, uuid and localId, which contains ptpPortState and/or ssmInformation data.
+Only those combinations are to be stored in the NEP database.
+Other combinations are to be omitted.
 
 #### 2. ForwardingDomain CurrentSourcePort information
 
@@ -44,7 +46,9 @@ Related service: */v1/provide-sync-fd-port-information-of-devices*
   - `fc-switch`: *forwarding-domain/fc/fc-switch/local-id*
   - `current-source-port`: *forwarding-domain/fc/fc-switch/control-parameters/synchronization-1-0:current-source-port*
 
-Note that there shall be a single line for each unique combination of mountName, fdUuid, fcUuid and fcSwitch.
+Note that there shall be a single line for each unique combination of mountName, fdUuid, fcUuid and fcSwitch, which has a currentSourcePort.
+Only those combinations are to be stored in the NEP database.
+Other combinations are to be omitted.
 
 #### 3. SyncPortState information
 
@@ -56,64 +60,121 @@ Related service: */v1/provide-sync-state-information-of-devices*
   - `local-id`: *synchronization-1-0:clock-collection/clock/local-id*
   - `run-mode`: *synchronization-1-0:clock-collection/clock/run-mode*
 
-Note that there shall be a single line for each unique combination of mountName and local-id.
+Note that there shall be a single line for each unique combination of mountName and local-id, where localId indicates *SYNC* or *PTP*.
+Only those combinations are to be stored in the NEP database.
+Other combinations are to be omitted.
 
+---  
 
+#### Example: 
 
+See examples for 529271128:
 
+*/v1/provide-sync-general-information-of-devices*:
 
-
-
-
-
-
-
-See example for 100250001:
 ```
+"logical-termination-point": [
+    {
+        "uuid": "SYNC-2134639364",
+        "server-ltp": [
+            "ETH-2134639364"
+        ],
+        "ltp-augment-1-0:ltp-augment-pac": {
+            "original-ltp-name": "LAN 1/6/4"
+        },
+        "layer-protocol": [
+            {
+                "local-id": "2134639364",
+                "synchronization-1-0:ssm-information": "synchronization-1-0:CLOCK_QUALITY_LEVEL_NOT_YET_DEFINED"
+            }
+        ]
+    },
+    {
+        "uuid": "PTP-1",
+        "server-ltp": [
+            "ETH-2134639367"
+        ],
+        "ltp-augment-1-0:ltp-augment-pac": {
+            "original-ltp-name": "Clock Port 1"
+        },
+        "layer-protocol": [
+            {
+                "local-id": "1",
+                "synchronization-1-0:ptp-in-band-pac": {
+                    "ptp-port-state": "synchronization-1-0:PTP_PORT_STATE_SLAVE"
+                }
+            }
+        ]
+    },
+...
+]
+```
+
+
+Compiled response data:  
+```
+mount-name;uuid;local-id;timestamp;original-ltp-name;ptp-port-state;ssm-information;server-ltp
+529271128;SYNC-2134639364;2134639364;2024-12-11T16:00:00+01:00;LAN 1/6/4;;synchronization-1-0:CLOCK_QUALITY_LEVEL_NOT_YET_DEFINED;ETH-2134639364
+529271128;PTP-1;1;2024-12-11T16:00:00+01:00;Clock Port 1;synchronization-1-0:PTP_PORT_STATE_SLAVE;;ETH-2134639367
+
+```
+
+
+*/v1/provide-sync-fd-port-information-of-devices*:
+
+```
+"forwarding-domain": [
 {
-  "uuid": "ETY-2134639491",
-  "operational-state": "core-model-1-4:OPERATIONAL_STATE_DISABLED",
-  "layer-protocol": [
-      {
-          "local-id": "2134639491",
-          "wire-interface-2-0:wire-interface-pac": {
-              "wire-interface-status": {
-                  "interface-status": "wire-interface-2-0:INTERFACE_STATUS_TYPE_DOWN",
-                  "pmd-kind-cur": "1000BASE_FD"
-              },
-              "wire-interface-configuration": {
-                  "interface-name": "VendorX interfaceName",
-                  "fixed-pmd-kind": "1000BASE_FD"
-              },
-              "wire-interface-capability": {
-                  "supported-pmd-kind-list": [
-                      {
-                        "pmd-name": "NOT_YET_DEFINED",
-                        "duplex": "wire-interface-2-0:DUPLEX_TYPE_NOT_YET_DEFINED",
-                        "speed": "NOT_YET_DEFINED"
-                      },
-                      {
-                        "pmd-name": "1000BASE_FD",
-                        "duplex": "wire-interface-2-0:DUPLEX_TYPE_FULL_DUPLEX",
-                        "speed": "1000Mbit/s"
+    "uuid": "MACFD-CB"
+},
+{
+    "uuid": "SYNCFD-1",
+    "fc": [
+        {
+            "uuid": "SYNCFC-1",
+            "fc-switch": [
+                {
+                    "local-id": "1",
+                    "control-parameters": {
+                        "synchronization-1-0:current-source-port": "SYNC-2134639367"
                     }
-                  ]
-              }
-          },
-          "administrative-state": "core-model-1-4:ADMINISTRATIVE_STATE_UNLOCKED"
-      }
-  ],
-  "ltp-augment-1-0:ltp-augment-pac": {
-      "original-ltp-name": "LAN 1/7/3"
-  }
+                }
+            ]
+        }
+    ]
 },
 ```
 
 Compiled response data:  
 ```
-mount-name;uuid;operational-state;local-id;timestamp;administrative-state;original-ltp-name;interface-name;fixed-pmd-kind;interface-status;pmd-kind-cur;pmd-name;duplex;speed
-100250001;ETY-2134639491;DISABLED;2134639491;2024-12-11T16:00:00+01:00;core-model-1-4:UNLOCKED;LAN 1/7/3;VendorX interfaceName;1000BASE_FD;DOWN;1000BASE_FD;NOT_YET_DEFINED;NOT_YET_DEFINED;NOT_YET_DEFINED;
-100250001;ETY-2134639491;DISABLED;2134639491;2024-12-11T16:00:00+01:00;core-model-1-4:UNLOCKED;LAN 1/7/3;VendorX interfaceName;1000BASE_FD;DOWN;1000BASE_FD;1000BASE_FD;FULL_DUPLEX;1000Mbit/s
+mount-name;fd-uuid;fc-uuid;fc-switch;current-source-port
+529271128;SYNCFD-1;SYNCFC-1;1;SYNC-2134639367
+```
+
+
+*/v1/provide-sync-state-information-of-devices*:
+
+```
+"synchronization-1-0:clock-collection": {
+    "clock": [
+        {
+            "local-id": "SYNC",
+            "run-mode": "core-model-1-4:RUN_MODE_LOCKED"
+        },
+        {
+            "local-id": "PTP",
+            "run-mode": "core-model-1-4:RUN_MODE_LOCKED"
+        }
+    ]
+},
+```
+
+
+Compiled response data:  
+```
+mount-name;local-id;run-mode
+529271128;SYNC;core-model-1-4:RUN_MODE_LOCKED
+529271128;PTP;core-model-1-4:RUN_MODE_LOCKED
 ```
 
 [go up to CyclicDataRetrievalMappings](CyclicDataRetrievalProcess.md)
