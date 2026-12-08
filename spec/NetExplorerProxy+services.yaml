@@ -112,7 +112,7 @@ servers:
           uuid: nep-1-3-0-op-s-is-045
           operation-key: n.a.
 
-        - operation-name: /v1/provide-sync-information-of-devices
+        - operation-name: /v1/provide-sync-general-information-of-devices
           uuid: nep-1-3-0-op-s-is-050
           operation-key: n.a.
 

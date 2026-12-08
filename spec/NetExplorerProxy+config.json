@@ -1327,7 +1327,7 @@
             "layer-protocol-name": "operation-server-interface-1-0:LAYER_PROTOCOL_NAME_TYPE_OPERATION_LAYER",
             "operation-server-interface-1-0:operation-server-interface-pac": {
               "operation-server-interface-capability": {
-                "operation-name": "/v1/provide-sync-information-of-devices"
+                "operation-name": "/v1/provide-sync-general-information-of-devices"
               },
               "operation-server-interface-configuration": {
                 "life-cycle-state": "operation-server-interface-1-0:LIFE_CYCLE_STATE_TYPE_NOT_YET_DEFINED",
@@ -3601,7 +3601,7 @@
               },
               {
                 "value-name": "ForwardingName",
-                "value": "PromptForProvidingSyncInfoCausesReadingFromNepCache"
+                "value": "PromptForProvidingSyncGeneralInfoCausesReadingFromNepCache"
               }
             ],
             "fc-port": [

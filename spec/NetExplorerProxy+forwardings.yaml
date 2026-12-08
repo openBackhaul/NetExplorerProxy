@@ -136,7 +136,7 @@ forwardings:
         uuid: nep-1-3-0-op-s-is-040
       - server-name: /v1/provide-wire-interface-general-information-of-devices
         uuid: nep-1-3-0-op-s-is-045
-      - server-name: /v1/provide-sync-information-of-devices
+      - server-name: /v1/provide-sync-general-information-of-devices
         uuid: nep-1-3-0-op-s-is-050
     consequent-requests:
       - client-name: ExecutionAndTraceLog://v1/record-service-request
@@ -705,7 +705,7 @@ forwardings:
       - client-name: ElasticSearch
         uuid: nep-1-3-0-es-c-es-1-0-0-000
 
-  - forwarding-name: PromptForProvidingSyncInfoCausesReadingFromNepCache
+  - forwarding-name: PromptForProvidingSyncGeneralInfoCausesReadingFromNepCache
     uuid: nep-1-3-0-op-fc-is-050
     forwarding-type: InvariantProcessSnippet
     management-requests:
@@ -714,7 +714,7 @@ forwardings:
       fc-port-deletion:
       operation-client-deletion:
     initiating-requests:
-      - server-name: /v1/provide-sync-information-of-devices
+      - server-name: /v1/provide-sync-general-information-of-devices
         uuid: nep-1-3-0-op-s-is-050
     consequent-requests:
       - client-name: ElasticSearch

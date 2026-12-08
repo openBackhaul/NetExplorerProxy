@@ -241,6 +241,7 @@ As data provisioning shall be distributed across multiple services for the "logi
 - [Wire Interface](./_WireInterfaceMappings.md)
 - [Equipment](./_EquipmentMappings.md)
 - [LtpEquipmentMapping](./_LtpEquipmentMappings.md)
+- [Sync Info](./_SyncMappings.md)
 
 **No data found?**  
 The new services will only return data that is actually found in the NEP cache.  

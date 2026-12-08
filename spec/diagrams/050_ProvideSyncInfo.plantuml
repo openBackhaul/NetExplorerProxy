@@ -1,10 +1,10 @@
-@startuml 045_ProvideSyncInfo
+@startuml 045_ProvideSyncGeneralInfo
 skinparam responseMessageBelowArrow true
 
-title PromptForProvidingSyncInfoCausesReadingFromNepCache
+title PromptForProvidingSyncGeneralInfoCausesReadingFromNepCache
 
 participant "external \n(Netexplorer)" as external
-participant "NEP://v1/provide-sync-information-of-devices" as nep
+participant "NEP://v1/provide-sync-general-information-of-devices" as nep
 participant "ElasticSearch \n(or database)" as db
 
 external -> nep: {optional: mount-name-list, data-age (BasicAuth)}
