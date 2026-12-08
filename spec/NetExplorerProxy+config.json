@@ -1315,6 +1315,29 @@
         ]
       },
       {
+        "uuid": "nep-1-3-0-op-s-is-050",
+        "ltp-direction": "core-model-1-4:TERMINATION_DIRECTION_SOURCE",
+        "client-ltp": [],
+        "server-ltp": [
+          "nep-1-3-0-http-s-000"
+        ],
+        "layer-protocol": [
+          {
+            "local-id": "0",
+            "layer-protocol-name": "operation-server-interface-1-0:LAYER_PROTOCOL_NAME_TYPE_OPERATION_LAYER",
+            "operation-server-interface-1-0:operation-server-interface-pac": {
+              "operation-server-interface-capability": {
+                "operation-name": "/v1/provide-sync-information-of-devices"
+              },
+              "operation-server-interface-configuration": {
+                "life-cycle-state": "operation-server-interface-1-0:LIFE_CYCLE_STATE_TYPE_NOT_YET_DEFINED",
+                "operation-key": "n.a."
+              }
+            }
+          }
+        ]
+      },
+      {
         "uuid": "nep-1-3-0-http-s-000",
         "ltp-direction": "core-model-1-4:TERMINATION_DIRECTION_SOURCE",
         "client-ltp": [
@@ -1353,7 +1376,8 @@
           "nep-1-3-0-op-s-is-030",
           "nep-1-3-0-op-s-is-031",
           "nep-1-3-0-op-s-is-040",
-          "nep-1-3-0-op-s-is-045"
+          "nep-1-3-0-op-s-is-045",
+          "nep-1-3-0-op-s-is-050"
         ],
         "server-ltp": [
           "nep-1-3-0-tcp-s-000"
@@ -3560,6 +3584,31 @@
                 "local-id": "100",
                 "port-direction": "core-model-1-4:PORT_DIRECTION_TYPE_INPUT",
                 "logical-termination-point": "nep-1-3-0-op-s-is-045"
+              },
+              {
+                "local-id": "200",
+                "port-direction": "core-model-1-4:PORT_DIRECTION_TYPE_OUTPUT",
+                "logical-termination-point": "nep-1-3-0-es-c-es-1-0-0-000"
+              }
+            ]
+          },
+          {
+            "uuid": "nep-1-3-0-op-fc-is-050",
+            "name": [
+              {
+                "value-name": "ForwardingKind",
+                "value": "core-model-1-4:FORWARDING_KIND_TYPE_INVARIANT_PROCESS_SNIPPET"
+              },
+              {
+                "value-name": "ForwardingName",
+                "value": "PromptForProvidingSyncInfoCausesReadingFromNepCache"
+              }
+            ],
+            "fc-port": [
+              {
+                "local-id": "100",
+                "port-direction": "core-model-1-4:PORT_DIRECTION_TYPE_INPUT",
+                "logical-termination-point": "nep-1-3-0-op-s-is-050"
               },
               {
                 "local-id": "200",
