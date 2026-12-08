@@ -46,6 +46,12 @@
 ![PromptForProvidingWireInterfaceGeneralInfoCausesReadingFromNepCache](./045_ProvideWireInterfaceGeneralInfo.png)  
 .  
 .  
-![PromptForProvidingSyncGeneralInfoCausesReadingFromNepCache](./045_ProvideSyncGeneralInfo.png)  
+![PromptForProvidingSyncGeneralInfoCausesReadingFromNepCache](./050_ProvideSyncGeneralInfo.png)  
+.  
+.  
+![PromptForProvidingSyncFdPortsCausesReadingFromNepCache](./051_ProvideSyncFdPorts.png)  
+.  
+.  
+![PromptForProvidingSyncStatesCausesReadingFromNepCache](./052_ProvideSyncStates.png)  
 .  
 .  

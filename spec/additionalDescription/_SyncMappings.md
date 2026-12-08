@@ -3,6 +3,7 @@
 This document describes how the sync data data shall be mapped from cached data into the required output format.  
 
 ### General information
+
 - The data will shall provided in csv format, with a header line
   - therefore, data will be flattened
 - The service will return data for all devices, not just for a single device
@@ -12,11 +13,12 @@ This document describes how the sync data data shall be mapped from cached data 
 
 A single service for sync data is sufficient.  
 
-#### 1. Sync information
+#### 1. General Sync information
 
 Related service: */v1/provide-sync-general-information-of-devices*  
 
 The following data for all (target) devices should be gathered into the following columns:
+
 - general information:
   - `mount-name`
   - `uuid`: *logical-termination-point/uuid*
@@ -28,15 +30,43 @@ The following data for all (target) devices should be gathered into the followin
   - `server-ltp`: related *logical-termination-point/server-ltp*
     - is an array, if the attribute contains multiple array items, the values shall be delimited by "|"
 
+Note that there shall be a single line for each combination of mountName, uuid and localId.
 
+#### 2. ForwardingDomain CurrentSourcePort information
 
-eigener service:   
+Related service: */v1/provide-sync-fd-port-information-of-devices*
+
+- general information:
+  - `mount-name`
 - from *forwarding-domain*:
-  - `interface-name`
-  - `fixed-pmd-kind`
+  - `fd-uuid`: *forwarding-domain/uuid*
+  - `fc-uuid`: *forwarding-domain/fc/uuid*
+  - `fc-switch`: *forwarding-domain/fc/fc-switch/local-id*
+  - `current-source-port`: *forwarding-domain/fc/fc-switch/control-parameters/synchronization-1-0:current-source-port*
+
+Note that there shall be a single line for each unique combination of mountName, fdUuid, fcUuid and fcSwitch.
+
+#### 3. SyncPortState information
+
+Related service: */v1/provide-sync-state-information-of-devices*
+
+- general information:
+  - `mount-name`
+- from *synchronization-1-0:clock-collection*:
+  - `local-id`: *synchronization-1-0:clock-collection/clock/local-id*
+  - `run-mode`: *synchronization-1-0:clock-collection/clock/run-mode*
+
+Note that there shall be a single line for each unique combination of mountName and local-id.
 
 
-Note that there shall be a single line for each record in *wire-interface-capability/supported-pmd-kind-list*
+
+
+
+
+
+
+
+
 
 See example for 100250001:
 ```
