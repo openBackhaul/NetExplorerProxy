@@ -1515,7 +1515,7 @@
             "http-client-interface-1-0:http-client-interface-pac": {
               "http-client-interface-configuration": {
                 "application-name": "NewRelease",
-                "release-number": "1.2.2"
+                "release-number": "1.3.0"
               }
             }
           }
