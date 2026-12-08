@@ -66,11 +66,11 @@ Other combinations are to be omitted.
 
 ---  
 
-#### Example: 
+#### Examples: 
 
 See examples for 529271128:
 
-*/v1/provide-sync-general-information-of-devices*:
+1. */v1/provide-sync-general-information-of-devices*:
 
 ```
 "logical-termination-point": [
@@ -119,8 +119,7 @@ mount-name;uuid;local-id;timestamp;original-ltp-name;ptp-port-state;ssm-informat
 
 ```
 
-
-*/v1/provide-sync-fd-port-information-of-devices*:
+2. */v1/provide-sync-fd-port-information-of-devices*:
 
 ```
 "forwarding-domain": [
@@ -152,7 +151,7 @@ mount-name;fd-uuid;fc-uuid;fc-switch;current-source-port
 ```
 
 
-*/v1/provide-sync-state-information-of-devices*:
+3. */v1/provide-sync-state-information-of-devices*:
 
 ```
 "synchronization-1-0:clock-collection": {
