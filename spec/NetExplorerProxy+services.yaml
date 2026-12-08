@@ -141,6 +141,9 @@ servers:
       - release-number: 1.2.2
         release-date: 20.04.2026
         changes: Changes input source for equipment mappings
+      - release-number: 1.3.0
+        release-date: 11.12.2026
+        changes: Adds sync information
   tcp-server:
     - description: Without TLS layer
       local-protocol: http
