@@ -1,0 +1,19 @@
+@startuml 051_ProvideSyncFdPorts
+skinparam responseMessageBelowArrow true
+
+title PromptForProvidingSyncFdPortsCausesReadingFromNepCache
+
+participant "external \n(Netexplorer)" as external
+participant "NEP://v1/provide-sync-fd-port-information-of-devices" as nep
+participant "ElasticSearch \n(or database)" as db
+
+external -> nep: {optional: mount-name-list, data-age (BasicAuth)}
+activate nep
+
+nep -> db: (apiAuthKey)
+db --> nep: {optional: mount-name-list, data-age} (no security)
+
+nep --> external: {(filtered) syncInfo} (no security)
+
+deactivate nep
+@enduml

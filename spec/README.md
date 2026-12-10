@@ -33,3 +33,4 @@ The following table outlines, which services have been introduced with which spe
 | 1.2.0  | - */v1/provide-ltp-equipment-mappings* | - */v1/provide-list-of-connected-devices*: deprecated|
 | 1.2.1  | | |
 | 1.2.2  | | |
+| 1.3.0  | - */v1/provide-sync-general-information-of-devices*<br>- */v1/provide-sync-fd-port-information-of-devices*<br>- */v1/provide-sync-state-information-of-devices*| |

@@ -88,10 +88,12 @@ See the following example:
 
 #### Ltp blocks
 The logical-termination-point list contains lots of ltps, for which no data is to be extracted. Those can be filtered out.
-I.e. only keep blocks which are related to one of the following interfaces:
-- air-interface 
-- ethernet-container
-- wire-interface
+I.e. only keep blocks which are related to 
+- one of the following interfaces:
+  - air-interface 
+  - ethernet-container
+  - wire-interface
+- or to PTP and SYNC.
 
 The following snippet gives an example, all blocks which are not marked as to be kept, can be filtered out.
 <details>
@@ -144,6 +146,39 @@ The following snippet gives an example, all blocks which are not marked as to be
           "ltp-augment-1-0:ltp-augment-pac": {
             "original-ltp-name": "SL91EM6FA/6/1"
           }
+        },
+        #### keep ###
+        {
+            "uuid": "SYNC-2134639364",
+            "server-ltp": [
+                "ETH-2134639364"
+            ],
+            "ltp-augment-1-0:ltp-augment-pac": {
+                "original-ltp-name": "LAN 1/6/4"
+            },
+            "layer-protocol": [
+                {
+                    "local-id": "2134639364",
+                    "synchronization-1-0:ssm-information": "synchronization-1-0:CLOCK_QUALITY_LEVEL_NOT_YET_DEFINED"
+                }
+            ]
+        },
+        {
+            "uuid": "PTP-1",
+            "server-ltp": [
+                "ETH-2134639367"
+            ],
+            "ltp-augment-1-0:ltp-augment-pac": {
+                "original-ltp-name": "Clock Port 1"
+            },
+            "layer-protocol": [
+                {
+                    "local-id": "1",
+                    "synchronization-1-0:ptp-in-band-pac": {
+                        "ptp-port-state": "synchronization-1-0:PTP_PORT_STATE_SLAVE"
+                    }
+                }
+            ]
         },
         ### keep ###
         {
@@ -241,6 +276,7 @@ As data provisioning shall be distributed across multiple services for the "logi
 - [Wire Interface](./_WireInterfaceMappings.md)
 - [Equipment](./_EquipmentMappings.md)
 - [LtpEquipmentMapping](./_LtpEquipmentMappings.md)
+- [Sync Info](./_SyncMappings.md)
 
 **No data found?**  
 The new services will only return data that is actually found in the NEP cache.  

@@ -9,6 +9,12 @@ In principle, the NetExplorerProxy is a passthrough of data from the MWDI (Micro
 
 ### Latest Update
 
+#### v1.3.0
+
+This release adds sync information.
+
+See related issue collection [NEP v1.3.0_spec](https://github.com/openBackhaul/NetExplorerProxy/milestone/15).  
+
 #### v1.2.2
 
 This release udpates the input source for /v1/provide-ltp-equipment-mappings data.
@@ -17,6 +23,8 @@ These attributes have been marked as deprecated and therefore should no longer b
 This release instead uses ltpAugment::equipmentIdentifier and ltpAugment::connectorIdentifier information (IDs have to be extracted).
 
 See related issue collection [NEP v1.2.2_spec](https://github.com/openBackhaul/NetExplorerProxy/milestone/13).  
+
+Note: a small bugfix for #337 has been added to develop for release v1.2.2 spec, but not yet been merged to main (would require re-issue of 1.2.2_spec release).
 
 #### v1.2.1
 
